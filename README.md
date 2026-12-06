@@ -23,7 +23,9 @@ Tidak ada build, dependency, atau pembangunan — vanilla JavaScript + Canvas 2D
 4. **Panen** dengan Ciprat (7) saat buah matang. Panen langsung mengubah hasil menjadi **Batu Roh**.
 5. Kumpulkan Batu Roh untuk membeli benih yang lebih langka: Rumput Pedang, Teratai Roh,
    Buah Sembilan, dan Melati Kendi.
-6. Selesaikan tiga meterai di ladang untuk menaklukkan permainan.
+6. Bangunkan tiga meterai dengan memanen 3 tanaman masing-masing:
+   **Rumput Pedang (3)**, **Teratai Roh (3)**, dan **Buah Sembilan (3)**.
+   Saat ketiganya terbangun, ladang masuk ke tahap akhir dan permainan selesai.
 
 Selain bertani, Anda bisa bertarung dengan serangga yang menjaga ladang (J).
 

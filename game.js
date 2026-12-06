@@ -11,6 +11,12 @@
   const GROUND_Y = 430;
   const WORLD_W = 2700;
   const GOAL = 600;
+  const SEAL_DEFS = [
+    { x: 395, y: 228, size: 88, glyph: "leaf", type: "grass", need: 3, label: "Rumput Pedang" },
+    { x: 655, y: 228, size: 88, glyph: "coin", type: "lotus", need: 3, label: "Teratai Roh" },
+    { x: 915, y: 228, size: 88, glyph: "flame", type: "gourd", need: 3, label: "Buah Sembilan" },
+  ];
+  const SEAL_NUM = ["I", "II", "III"];
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
 
@@ -159,7 +165,7 @@
 
   // ------------------------------------------------------------------ state
   const SAVE_KEY = "ladang-roh-save";
-  const defaultSave = () => ({ stones: 0, stock: { grass: 6, lotus: 2, gourd: 0, jade: 0 }, harvested: 0, best: 0 });
+  const defaultSave = () => ({ stones: 0, stock: { grass: 6, lotus: 2, gourd: 0, jade: 0 }, harvested: 0, best: 0, counts: { grass: 0, lotus: 0, gourd: 0, jade: 0 }, seals: [false, false, false] });
   let save = loadSave();
 
   function loadSave() {
@@ -172,6 +178,8 @@
         stock: Object.assign({ grass: 6, lotus: 2, gourd: 0, jade: 0 }, s.stock || {}),
         harvested: s.harvested || 0,
         best: s.best || 0,
+        counts: Object.assign({ grass: 0, lotus: 0, gourd: 0, jade: 0 }, s.counts || {}),
+        seals: Array.isArray(s.seals) ? s.seals.slice(0, 3).concat([false, false, false]).slice(0, 3) : [false, false, false],
       };
     } catch (e) { return defaultSave(); }
   }
@@ -480,6 +488,8 @@
     harvestedTotal++;
     save.harvested = harvestedTotal;
     save.stones = stones;
+    save.counts = save.counts || {};
+    save.counts[p.crop.type] = (save.counts[p.crop.type] || 0) + 1;
     persist();
     const cx = p.x + p.w / 2;
     addFloat(cx, p.surface - 96, `+${c.value}`, "#ffe6a8", 24);
@@ -489,11 +499,28 @@
     shake = Math.max(shake, 4);
     p.crop = null;
     p.soil = "tilled";
-    checkGoal();
+    checkSeals();
   }
 
-  function checkGoal() {
-    if (state !== "play" || stones < GOAL) return;
+  function checkSeals() {
+    if (state !== "play") return;
+    let all = true;
+    SEAL_DEFS.forEach((def, i) => {
+      if (save.seals[i]) return;
+      if ((save.counts[def.type] || 0) >= def.need) {
+        save.seals[i] = true;
+        banner = `METERAI ${SEAL_NUM[i]} TERBANGUN — ${def.label.toUpperCase()}`;
+        bannerT = 2.8;
+        Audio.sfx("seal", 0.9);
+      }
+      if (!save.seals[i]) all = false;
+    });
+    persist();
+    if (all) beginSealSequence();
+  }
+
+  function beginSealSequence() {
+    if (state !== "play") return;
     state = "seal";
     winTimer = 2.6;
     banner = "TIGA METERAI TERBANGKAN";
@@ -1032,12 +1059,13 @@
     for (let i = -1; i < 3; i++) {
       ctx.drawImage(bgCanvas, Math.round(ox + i * tw), 0, tw, 540);
     }
-    // three seals painted into the backdrop
-    const seals = [
-      { x: 395, y: 196, size: 88, glyph: "leaf", glow: clamp(stones / 200, 0, 1) },
-      { x: 655, y: 196, size: 88, glyph: "coin", glow: clamp((stones - 180) / 220, 0, 1) },
-      { x: 915, y: 196, size: 88, glyph: "flame", glow: clamp((stones - 380) / 240, 0, 1) },
-    ];
+    // three seals, glowing as each is awakened
+    const seals = SEAL_DEFS.map((def, i) => {
+      const done = !!save.seals[i];
+      const got = save.counts[def.type] || 0;
+      const glow = done ? 1 : clamp(got / Math.max(1, def.need), 0, 0.55);
+      return { x: def.x, y: def.y, size: def.size, glyph: def.glyph, glow };
+    });
     for (const s of seals) {
       const driftX = Math.sin(skyTime * 0.22 + s.x) * 3;
       const driftY = Math.cos(skyTime * 0.17 + s.y) * 2;
@@ -1054,16 +1082,19 @@
     }
   }
 
-  function drawSeal(x, y, size, glyph, glow) {
-    // aura
-    const aura = ctx.createRadialGradient(x, y, size * 0.1, x, y, size * 1.5);
-    aura.addColorStop(0, `rgba(226,92,66,${0.26 * glow})`);
-    aura.addColorStop(0.55, `rgba(180,60,50,${0.10 * glow})`);
-    aura.addColorStop(1, "rgba(180,60,50,0)");
-    ctx.fillStyle = aura;
-    ctx.beginPath(); ctx.arc(x, y, size * 1.5, 0, Math.PI * 2); ctx.fill();
+  function drawSeal(x, y, size, glyph, glow, aura = true) {
+    if (aura) {
+      const auraGrad = ctx.createRadialGradient(x, y, size * 0.1, x, y, size * 1.5);
+      auraGrad.addColorStop(0, `rgba(226,92,66,${0.26 * glow})`);
+      auraGrad.addColorStop(0.55, `rgba(180,60,50,${0.10 * glow})`);
+      auraGrad.addColorStop(1, "rgba(180,60,50,0)");
+      ctx.fillStyle = auraGrad;
+      ctx.beginPath(); ctx.arc(x, y, size * 1.5, 0, Math.PI * 2); ctx.fill();
+    }
 
     ctx.save();
+    const lit = clamp(glow / 0.93, 0, 1);
+    ctx.globalAlpha = 0.38 + 0.62 * lit;
     ctx.translate(x, y);
     ctx.rotate(-0.035);
     // body
@@ -1628,27 +1659,39 @@
     ctx.font = "700 26px Georgia, serif";
     ctx.fillStyle = "#f3e9cf";
     ctx.fillText(fmt(stones), 68, 46);
+    const numW = ctx.measureText(fmt(stones)).width;
     ctx.font = "600 12px Georgia, serif";
     ctx.fillStyle = "#d9b36c";
-    const goalText = `/ ${GOAL} Batu Roh`;
-    ctx.fillText(goalText, 68 + ctx.measureText(fmt(stones)).width + 8, 48);
+    const goalText = "Batu Roh";
+    ctx.fillText(goalText, 68 + numW + 10, 48);
 
     // progress
-    roundRect(30, 78, 280, 10, 5);
-    ctx.fillStyle = "rgba(255,255,255,0.10)";
+    roundRect(30, 77, 200, 12, 6);
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
     ctx.fill();
-    const ratio = clamp(stones / GOAL, 0, 1);
+    const nextSeal = SEAL_DEFS.find((def, i) => !save.seals[i]);
+    const gotNext = nextSeal ? (save.counts[nextSeal.type] || 0) : 0;
+    const ratio = nextSeal ? clamp(gotNext / Math.max(1, nextSeal.need), 0, 1) : 1;
     if (ratio > 0) {
-      const bg = ctx.createLinearGradient(30, 0, 310, 0);
+      const bg = ctx.createLinearGradient(30, 0, 200, 0);
       bg.addColorStop(0, "#a97b3c");
       bg.addColorStop(1, "#f0d49a");
       ctx.fillStyle = bg;
-      roundRect(30, 78, 280 * ratio, 10, 5);
+      roundRect(30, 77, 170 * ratio, 12, 6);
       ctx.fill();
     }
-    ctx.font = "600 10px system-ui, sans-serif";
-    ctx.fillStyle = "rgba(239,230,207,0.62)";
-    ctx.fillText("MENUNJUK TIGA METERAI", 30, 108);
+    if (nextSeal) {
+      ctx.font = "600 9px system-ui, sans-serif";
+      ctx.fillStyle = "rgba(239,230,207,0.72)";
+      ctx.fillText(`${nextSeal.label.toUpperCase()} ${gotNext}/${nextSeal.need}`, 206, 83);
+    }
+    const sealsDone = save.seals.filter(Boolean).length;
+    SEAL_DEFS.forEach((def, i) => {
+      drawSeal(34 + i * 30, 102, 26, def.glyph, save.seals[i] ? 1 : 0.15, false);
+    });
+    ctx.font = "600 11px system-ui, sans-serif";
+    ctx.fillStyle = "rgba(239,230,207,0.78)";
+    ctx.fillText(`METERAI ${sealsDone}/3`, 128, 102);
 
     // tool bar
     const slotW = 66, gap = 8, n = TOOL_META.length;
@@ -1693,7 +1736,9 @@
         ctx.fillText("x" + (save.stock[t.crop] || 0), x + slotW - 6, slotY + 12);
       }
 
+      if (t.crop && (save.stock[t.crop] || 0) === 0) ctx.globalAlpha = 0.35;
       drawToolIcon(t.kind, x + slotW / 2, slotY + 38, t.crop);
+      ctx.globalAlpha = 1;
     });
 
     // selected slot is highlighted in the bar; the toast carries its name
@@ -1727,13 +1772,13 @@
       const a = clamp(bannerT / 0.4, 0, 1);
       ctx.globalAlpha = a;
       ctx.fillStyle = "rgba(8,10,9,0.82)";
-      roundRect(W / 2 - 300, 292, 600, 62, 8);
+      roundRect(W / 2 - 300, 122, 600, 54, 8);
       ctx.fill();
       ctx.strokeStyle = "rgba(217,179,108,0.7)";
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.lineWidth = 1;
-      drawText(banner, W / 2, 323, 24, "#ffe6a8");
+      drawText(banner, W / 2, 149, 23, "#ffe6a8");
       ctx.globalAlpha = 1;
     }
 
@@ -1749,7 +1794,7 @@
     // mute hint
     ctx.textAlign = "right";
     ctx.font = "600 10px system-ui, sans-serif";
-    ctx.fillStyle = "rgba(239,230,207,0.35)";
+    ctx.fillStyle = "rgba(239,230,207,0.6)";
     ctx.fillText(Audio.muted ? "SUARA MATI (M)" : "M: bunyi", W - 18, H - 12);
   }
 
@@ -1814,6 +1859,9 @@
     bannerT = 2.6;
     message = ""; messageT = 0;
     for (const p of plots) { p.crop = null; p.soil = "grass"; p.wateredFlash = 0; }
+    save.seals = [false, false, false];
+    save.counts = { grass: 0, lotus: 0, gourd: 0, jade: 0 };
+    persist();
     Audio.init();
     if (!audioLoaded) { audioLoaded = true; Audio.load(); }
     Audio.sfx("ui", 0.5);
