@@ -187,21 +187,44 @@ kbd {
 }
 
 /* shop */
-.shop-panel { width: min(980px, 96%); }
-.shop-sub { margin: 0 0 12px; color: rgba(239, 230, 207, 0.72); font-size: 14px; }
+.shop-panel {
+  width: min(980px, 96%);
+  padding: 22px 26px 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.shop-panel .shop-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+.shop-panel .shop-actions {
+  flex: none;
+  margin-top: 8px;
+}
+.shop-sub { margin: 0 0 8px; color: rgba(239, 230, 207, 0.72); font-size: 13px; }
 .shop-sub em { color: var(--gold); font-style: normal; }
 .shop-stones {
-  font-size: 16px;
+  font-size: 15px;
   color: var(--gold);
-  margin: 0 0 18px;
+  margin: 0 0 8px;
   letter-spacing: 0.04em;
 }
 .shop-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+  max-height: min(54vh, 520px);
+  overflow-y: auto;
+  padding-right: 6px;
   text-align: left;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(217,179,108,0.4) transparent;
 }
+.shop-list::-webkit-scrollbar { width: 8px; }
+.shop-list::-webkit-scrollbar-track { background: rgba(255,255,255,0.04); border-radius: 8px; }
+.shop-list::-webkit-scrollbar-thumb { background: rgba(217,179,108,0.35); border-radius: 8px; }
 .shop-item {
   padding: 14px;
   border-top: 3px solid var(--c, rgba(217,179,108,0.5));
@@ -230,7 +253,24 @@ kbd {
 }
 .shop-item button:disabled { opacity: 0.35; cursor: not-allowed; }
 .shop-item .stock { font-size: 11px; color: rgba(239, 230, 207, 0.5); }
-.shop-summary { font-size: 12px; line-height: 1.5; color: rgba(239,230,207,0.6); margin: -4px 0 16px; text-align: center; }
+
+/* compact seed cards */
+.shop-item { padding: 6px 10px; gap: 2px; }
+.shop-item .name-row { gap: 7px; }
+.shop-item .icon svg { width: 24px; height: 24px; }
+.shop-item .name { font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shop-item .mini { margin-left: auto; font-size: 10px; padding: 4px 8px; }
+.shop-item .sub {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  color: rgba(239, 230, 207, 0.62);
+  white-space: nowrap;
+}
+.shop-item .sub .cost { width: auto; font-size: 11px; }
+.shop-item .sub .stock { width: auto; font-size: 10px; }
+.shop-summary { font-size: 11.5px; line-height: 1.4; color: rgba(239,230,207,0.6); margin: 0 0 8px; text-align: center; }
 .shop-summary b { color: var(--gold); font-weight: 600; }
 .shop-actions { margin-top: 16px; }
 

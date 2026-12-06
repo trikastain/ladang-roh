@@ -187,34 +187,178 @@
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
   };
 
+  const SEASONS = [
+    { key: "semi", name: "Semi", color: "#a8d977", length: 120 },
+    { key: "panen", name: "Panen", color: "#f0c86a", length: 120 },
+    { key: "gugur", name: "Gugur", color: "#e8a05a", length: 120 },
+    { key: "dingin", name: "Dingin", color: "#9ad8e8", length: 120 },
+  ];
+
+  const cropIcon = (kind, c1, c2) => {
+    const svg = (inner) => `<svg viewBox="0 0 24 24">${inner}</svg>`;
+    switch (kind) {
+      case "flower":
+        return svg(`<circle cx="12" cy="12" r="2.2" fill="${c2}" stroke="none"/><g fill="${c1}"><circle cx="12" cy="4.8" r="3.1"/><circle cx="18.3" cy="8.4" r="3.1"/><circle cx="15.6" cy="17.6" r="3.1"/><circle cx="8.4" cy="17.6" r="3.1"/><circle cx="5.7" cy="8.4" r="3.1"/></g>`);
+      case "fruit":
+        return svg(`<path d="M12 21V8" stroke="${c2}" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="14" r="6.2" fill="${c1}" stroke="none"/><path d="M12 8.2c-3-3-6.2-1.8-6.2 1.2 3.2 0 5.4-1.4 6.2-2.4z" fill="${c2}" stroke="none"/>`);
+      case "grain":
+        return svg(`<path d="M12 21V6" stroke="${c2}" stroke-width="2" stroke-linecap="round"/><path d="M12 8c-4.2-1.2-6.4 1-6.4 4.4 4.2 0 6.4-2.2 6.4-4.4zM12 12.4c-4.2-1.2-6.4 1-6.4 4.4 4.2 0 6.4-2.2 6.4-4.4zM12 16.8c-4.2-1.2-6.4 1-6.4 4.4 4.2 0 6.4-2.2 6.4-4.4z" fill="${c1}" stroke="none"/>`);
+      case "root":
+        return svg(`<path d="M12 21V8" stroke="${c2}" stroke-width="2" stroke-linecap="round"/><path d="M12 8c-5.2 0-8.4 4.4-6.2 8.6 3.1 0 5.2-2.2 6.2-5.2 1 3 3.1 5.2 6.2 5.2 2.2-4.2-1-8.6-6.2-8.6z" fill="${c1}" stroke="none"/>`);
+      case "herb":
+        return svg(`<path d="M8 21V9M12 21V5M16 21V10" stroke="${c2}" stroke-width="2" stroke-linecap="round"/><path d="M8 9c-3.2-1.2-4.4-3.4-3.2-5.6 3.2 0 4.4 2.4 3.2 5.6zM12 6.5c-3.2-1.2-4.4-3.4-3.2-5.6 3.2 0 4.4 2.4 3.2 5.6zM16 9c-3.2-1.2-4.4-3.4-3.2-5.6 3.2 0 4.4 2.4 3.2 5.6z" fill="${c1}" stroke="none"/>`);
+      case "mushroom":
+        return svg(`<path d="M12 21v-4" stroke="${c2}" stroke-width="2" stroke-linecap="round"/><path d="M5.5 15c0-4.4 3-7.6 6.5-7.6s6.5 3.2 6.5 7.6c-3.2 2.2-6.5 2.2-6.5 0-3 2.2-6.5 2.2-6.5 0z" fill="${c1}" stroke="none"/><circle cx="9.6" cy="12.6" r="1.3" fill="#fff" stroke="none"/><circle cx="14.2" cy="14.8" r="1" fill="#fff" stroke="none"/>`);
+      default:
+        return svg(`<path d="M12 21V8" stroke="${c2}" stroke-width="2" stroke-linecap="round"/><path d="M12 11c-4 0-6-3-5-6 4 0 6 3 5 6zM12 15c-4 0-6-3-5-6 4 0 6 3 5 6z" fill="${c1}" stroke="none"/>`);
+    }
+  };
+
   const CROPS = {
     grass: {
       name: "Rumput Pedang", short: "Pedang", price: 70, time: 18, value: 55,
       desc: "Daun runcing pucat untuk seni menyabit.",
       ink: "#a8c977", leaf: "#7f9f55", glow: "#e6f0b0",
+      season: 0, shape: "blades",
       icon: '<svg viewBox="0 0 24 24"><path d="M12 21V8M12 11c-4.5 0-7-3.5-7-8 4.5 0 7 3 7 8zM12 9c4.5 0 7-3.5 7-8-4.5 0-7 3-7 8z"/></svg>',
     },
     lotus: {
       name: "Teratai Roh", short: "Teratai", price: 170, time: 34, value: 160,
       desc: "Teras roh yang mekar di genangan air.",
       ink: "#e7a7c4", leaf: "#8f7fb0", glow: "#bfe8ff",
+      season: 1, shape: "water",
       icon: '<svg viewBox="0 0 24 24"><path d="M12 21c-5.5-3.8-7.5-9-4.5-13.5C11 12 12 15 12 17c0-2 1-5 4.5-9.5C19.5 8 22 13.2 16 18c-3 2.2-6.6 2-9 .5z"/><circle cx="12" cy="17" r="1.2" fill="currentColor" stroke="none"/></svg>',
     },
     gourd: {
       name: "Buah Sembilan", short: "Sembilan", price: 320, time: 52, value: 330,
       desc: "Laji beruang sembilan buah kecil.",
       ink: "#9fc9a0", leaf: "#5f8f63", glow: "#d9ffd9",
+      season: 2, shape: "vine",
       icon: '<svg viewBox="0 0 24 24"><path d="M12 3c-4 0-7 3.4-7 8 0 4.6 3 8 7 8s7-3.4 7-8c0-4.6-3-8-7-8z"/><path d="M12 3c0-2 1-3.2 3-3.8"/><path d="M16.2 6.2c2 .4 3.2 1.9 3.3 3.8-1.9.1-3.1-1-3.3-2.6z"/></svg>',
     },
     jade: {
       name: "Melati Kendi", short: "Melati", price: 520, time: 78, value: 620,
       desc: "Memar purba yang mekar di bawah meterai.",
       ink: "#b9e3c6", leaf: "#4f8f6a", glow: "#d8fff0",
+      season: 3, shape: "jasmine",
       icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="4.8" r="2.7"/><circle cx="19.2" cy="8.4" r="2.7"/><circle cx="16.2" cy="17.2" r="2.7"/><circle cx="7.8" cy="17.2" r="2.7"/><circle cx="4.8" cy="8.4" r="2.7"/></svg>',
     },
+
+    bawang: {
+      name: "Bawang Abi", short: "Abi", price: 90, time: 14, value: 80,
+      desc: "Bawang roh bertunas putih untuk bumbu penyembuhan.",
+      ink: "#d8c48a", leaf: "#7f9f55", glow: "#f2e6b8",
+      icon: cropIcon("root", "#c9b48a", "#7f9f55"),
+      season: 0, shape: "root", height: 26,
+    },
+    teh: {
+      name: "Teh Roh", short: "Teh", price: 120, time: 22, value: 110,
+      desc: "Teh daun hijau yang menyedot energi siapa yang meminumnya.",
+      ink: "#a8d9a0", leaf: "#5f9a63", glow: "#e6ffd0",
+      icon: cropIcon("herb", "#5f9a63", "#a8d9a0"),
+      season: 0, shape: "herb", height: 34,
+    },
+    mawar: {
+      name: "Mawar Awan", short: "Awan", price: 180, time: 30, value: 160,
+      desc: "Mawar pucat yang mekar di bawah awan pegangan.",
+      ink: "#f2d6e0", leaf: "#8a7f9f", glow: "#ffd9e8",
+      icon: cropIcon("flower", "#f2c6d6", "#f7e3ea"),
+      season: 0, shape: "flower", height: 40, petal: "#f2c6d6",
+    },
+    jamur: {
+      name: "Jamur Sinar", short: "Sinar", price: 150, time: 26, value: 140,
+      desc: "Jamur biru yang memancar cahaya di lembah senja.",
+      ink: "#9fe8ff", leaf: "#6f7f8f", glow: "#cfefff",
+      icon: cropIcon("mushroom", "#7fa8c9", "#cfefff"),
+      season: 0, shape: "mushroom", height: 34, cap: "#7fa8c9",
+    },
+    jagung: {
+      name: "Jagung Peri", short: "Peri", price: 220, time: 34, value: 210,
+      desc: "Tujuh mata jagung bersegar yang manisnya seperti bintang.",
+      ink: "#e8d98a", leaf: "#6f8f4a", glow: "#fff2b0",
+      icon: cropIcon("grain", "#f0d878", "#6f8f4a"),
+      season: 1, shape: "grain", height: 46, grain: "#f0d878",
+    },
+    semangka: {
+      name: "Semangka Mas", short: "Mas", price: 260, time: 42, value: 260,
+      desc: "Semangka raksasa dengan daging merah bercahaya.",
+      ink: "#7cc46a", leaf: "#5f8f4a", glow: "#e6ffcf",
+      icon: cropIcon("fruit", "#e85a6a", "#5f8f4a"),
+      season: 1, shape: "fruit", height: 48, fruit: "#e85a6a",
+    },
+    tomat: {
+      name: "Tomat Perak", short: "Perak", price: 160, time: 20, value: 150,
+      desc: "Tomat berbentuk daun yang berkuas di saat senja.",
+      ink: "#d8d8e8", leaf: "#6f8f4a", glow: "#e8e8ff",
+      icon: cropIcon("fruit", "#c8c8e8", "#6f8f4a"),
+      season: 1, shape: "fruit", height: 30, fruit: "#c8c8e8",
+    },
+    melatiPanas: {
+      name: "Melati Panas", short: "Panas", price: 240, time: 36, value: 230,
+      desc: "Melati semerbak yang tumbuh di bawah terik matahari.",
+      ink: "#ffd9e8", leaf: "#8f6f8f", glow: "#ffd0e0",
+      icon: cropIcon("flower", "#f7a8c0", "#ffd9e8"),
+      season: 1, shape: "flower", height: 44, petal: "#f7a8c0",
+    },
+    padi: {
+      name: "Padi Emas", short: "Emas", price: 300, time: 48, value: 300,
+      desc: "Balung padi berbutir emas yang dipanen saat gugur.",
+      ink: "#e8d08a", leaf: "#8a8a4a", glow: "#fff2b0",
+      icon: cropIcon("grain", "#e8c86a", "#8a8a4a"),
+      season: 2, shape: "grain", height: 52, grain: "#e8c86a",
+    },
+    pinang: {
+      name: "Pinang Manis", short: "Manis", price: 280, time: 44, value: 280,
+      desc: "Tangan pinang berbuah manis dengan biji keemasan.",
+      ink: "#d8c88a", leaf: "#5f8f63", glow: "#f0e0b0",
+      icon: cropIcon("fruit", "#d8a85a", "#5f8f63"),
+      season: 2, shape: "fruit", height: 50, fruit: "#d8a85a",
+    },
+    cengkeh: {
+      name: "Cengkeh", short: "Cengkeh", price: 250, time: 38, value: 240,
+      desc: "Kuncup bunga keras yang meneduh harumnya.",
+      ink: "#c8b08a", leaf: "#6f5f4f", glow: "#e8d8b8",
+      icon: cropIcon("flower", "#b88a5a", "#e8d8b8"),
+      season: 2, shape: "flower", height: 42, petal: "#b88a5a",
+    },
+    kamboja: {
+      name: "Kamboja Gugur", short: "Gugur", price: 220, time: 32, value: 220,
+      desc: "Kamboja merah yang mekar menjelang musim berubah.",
+      ink: "#e89aa8", leaf: "#7f5f6f", glow: "#ffc8d0",
+      icon: cropIcon("flower", "#d86a8a", "#e89aa8"),
+      season: 2, shape: "flower", height: 40, petal: "#d86a8a",
+    },
+    terong: {
+      name: "Terong Beku", short: "Beku", price: 260, time: 36, value: 260,
+      desc: "Terong ungu yang tumbuh di bawah sinar bulan.",
+      ink: "#9a8ad8", leaf: "#5f6f8f", glow: "#d8c8ff",
+      icon: cropIcon("fruit", "#7a5ab8", "#5f6f8f"),
+      season: 3, shape: "fruit", height: 42, fruit: "#7a5ab8",
+    },
+    kopi: {
+      name: "Kopi Salju", short: "Salju", price: 290, time: 40, value: 280,
+      desc: "Biji kopi putih seperti salju yang menyimpan panas.",
+      ink: "#d8d8c8", leaf: "#6f8f6a", glow: "#f0f0e0",
+      icon: cropIcon("fruit", "#e8e8d8", "#6f8f6a"),
+      season: 3, shape: "fruit", height: 40, fruit: "#e8e8d8",
+    },
+    ganggang: {
+      name: "Ganggang Salju", short: "Biru", price: 220, time: 30, value: 220,
+      desc: "Ganggang biru yang tumbuh di danau membeku.",
+      ink: "#8ad8e8", leaf: "#5f8f9f", glow: "#c8f0ff",
+      icon: cropIcon("herb", "#5f8f9f", "#8ad8e8"),
+      season: 3, shape: "herb", height: 36,
+    },
+    mutiara: {
+      name: "Mutiara Salju", short: "Mutiara", price: 320, time: 34, value: 300,
+      desc: "Bunga berbiji mutiara yang mekar saat salju turun.",
+      ink: "#e8f0ff", leaf: "#8f9faf", glow: "#ffffff",
+      icon: cropIcon("flower", "#d8e8ff", "#ffffff"),
+      season: 3, shape: "flower", height: 42, petal: "#d8e8ff",
+    },
   };
-  const TOOL_HOE = 1, TOOL_WATER = 2, TOOL_HARVEST = 7;
-  const SEED_KEYS = ["grass", "lotus", "gourd", "jade"];
+  const TOOL_HOE = 1, TOOL_WATER = 2, TOOL_HARVEST = 23;
+  const SEED_KEYS = ["grass", "lotus", "gourd", "jade", "bawang", "teh", "mawar", "jamur", "jagung", "semangka", "tomat", "melatiPanas", "padi", "pinang", "cengkeh", "kamboja", "terong", "kopi", "ganggang", "mutiara"];
 
   // ------------------------------------------------------------------ level
   const pit = { x: 1180, w: 110 };
@@ -269,6 +413,7 @@
   let floats = [];
   let pickups = [];
   let banner = "", bannerT = 0;
+  let season = 0, seasonT = 0;
   let skyTime = 0;
   let shakeT = 0;
   const keys = Object.create(null);
@@ -339,16 +484,20 @@
     if (code === "Escape" || code === "KeyP") { pauseGame(); return; }
     if (code === "KeyM") { Audio.toggleMute(); setToast(Audio.muted ? "SUARA DIMATIKAN" : "SUARA DILALAKKAN"); return; }
     if (code === "KeyR") { startGame(); return; }
-    if (code === "KeyB") { if (distToShop() < 200) openShop(); return; }
+    if (code === "KeyB") { openShop(); return; }
     if (code === "KeyE") { useTool(); return; }
     if (code === "KeyJ" || code === "KeyK") { attack(); return; }
     if (code === "Digit1") { tool = TOOL_HOE; setToolTip("Bajakan — membajak tanah"); }
     if (code === "Digit2") { tool = TOOL_WATER; setToolTip("Gangguan — menyiram sawah"); }
     if (code === "Digit7") { tool = TOOL_HARVEST; setToolTip("Panen — memetik buah matang"); }
-    if (code === "Digit3") { tool = 3; setToolTip(CROPS.grass.name + " — benih " + save.stock.grass); }
-    if (code === "Digit4") { tool = 4; setToolTip(CROPS.lotus.name + " — benih " + save.stock.lotus); }
-    if (code === "Digit5") { tool = 5; setToolTip(CROPS.gourd.name + " — benih " + save.stock.gourd); }
-    if (code === "Digit6") { tool = 6; setToolTip(CROPS.jade.name + " — benih " + save.stock.jade); }
+    if (code === "Digit3" || code === "Digit4" || code === "Digit5" || code === "Digit6") {
+      const qi = Number(code.slice(5)) - 3;
+      const key = quickSeeds[qi];
+      if (key) {
+        tool = 3 + SEED_KEYS.indexOf(key);
+        setToolTip(`${CROPS[key].name} — benih ${save.stock[key] || 0} (musim ${SEASONS[CROPS[key].season].name})`);
+      }
+    }
   };
   window.addEventListener("keydown", (e) => {
     if (e.code === "Tab") return;
@@ -380,7 +529,7 @@
     const growing = plots.filter((p) => p.crop && p.crop.progress < 1).length;
     const ready = plots.filter((p) => p.crop && p.crop.progress >= 1).length;
     el("shop-summary").innerHTML =
-      `Petak: <b>${plots.filter((p) => p.soil !== "grass").length}</b> dibajak · berisi: <b>${planted}</b> ` +
+      `Musim: <b>${SEASONS[season].name}</b> · Petak: <b>${plots.filter((p) => p.soil !== "grass").length}</b> dibajak · berisi: <b>${planted}</b> ` +
       `(${growing} tumbuh, ${ready} matang) · Total panen: <b>${fmt(save.harvested)}</b>`;
     shopList.innerHTML = "";
     for (const key of SEED_KEYS) {
@@ -390,19 +539,27 @@
       const row = document.createElement("div");
       row.className = "shop-item";
       row.style.setProperty("--c", c.ink);
+      row.title = c.desc;
       row.innerHTML = `
-        <div class="name-row"><span class="icon">${c.icon}</span><span class="name">${c.name}</span></div>
-        <div class="desc">${c.desc}</div>
-        <div class="row">
-          <span class="cost">${c.price} 🪙</span>
-          <span class="stock">Stok ${stock}</span>
-          <button data-seed="${key}" ${affordable ? "" : "disabled"}>Beli</button>
-        </div>`;
+        <div class="name-row"><span class="icon">${c.icon}</span><span class="name">${c.name}</span><button data-seed="${key}" class="mini" ${affordable ? "" : "disabled"}>${stock > 0 ? "Pakai" : "Beli"}</button></div>
+        <div class="sub"><span style="color:${SEASONS[c.season].color}">● ${SEASONS[c.season].name}</span><span class="cost">${c.price} 🪙</span><span class="stock">Stok ${stock}</span></div>`;
       shopList.appendChild(row);
     }
     shopList.querySelectorAll("button[data-seed]").forEach((b) => {
-      b.addEventListener("click", () => buySeed(b.dataset.seed));
+      b.addEventListener("click", () => {
+        if ((save.stock[b.dataset.seed] || 0) > 0) selectSeed(b.dataset.seed);
+        else buySeed(b.dataset.seed);
+      });
     });
+  }
+  function selectSeed(key) {
+    const idx = SEED_KEYS.indexOf(key);
+    if (idx < 0) return;
+    tool = 3 + idx;
+    quickSeeds = [key, ...quickSeeds.filter((k) => k !== key)].slice(0, 4);
+    Audio.sfx("ui", 0.5);
+    setToast(`${CROPS[key].name} dipilih — musim ${SEASONS[CROPS[key].season].name}`);
+    renderShop();
   }
   function buySeed(key) {
     const c = CROPS[key];
@@ -467,9 +624,13 @@
       return;
     }
 
-    // seeds 3..6
+    // seeds 3..22
     const key = SEED_KEYS[tool - 3];
     const c = CROPS[key];
+    if (c.season !== season) {
+      setMessage(`${c.name} hanya ditanam di musim ${SEASONS[c.season].name}`, "#e6d9a8", 2);
+      return;
+    }
     if (p.soil === "grass") { setMessage("Bajakan dulu tanahnya", "#e0cfa0", 1.6); return; }
     if (p.crop) { setMessage(`Sudah berternaman: ${CROPS[p.crop.type].name}`, "#d9d2b8", 1.6); return; }
     if ((save.stock[key] || 0) <= 0) { setMessage(`Benih ${c.name} habis — beli di tengkulak`, "#f0b9a8", 2.2); return; }
@@ -719,6 +880,17 @@
 
   function update(dt) {
     time += dt;
+    if (state === "play") {
+      seasonT += dt;
+      if (seasonT >= SEASONS[season].length) {
+        season = (season + 1) % SEASONS.length;
+        seasonT = 0;
+        banner = `MUSIM ${SEASONS[season].name.toUpperCase()}`;
+        bannerT = 2.6;
+        Audio.sfx("gong", 0.6);
+      }
+    }
+    if (bannerT > 0) bannerT -= dt;
     skyTime += dt;
     if (state === "play" || state === "title") {
       if (state === "play") updatePlayer(dt);
@@ -1271,6 +1443,230 @@
     }
   }
 
+  function drawGenericCrop(c, cx, base, prog, def) {
+    const sway = Math.sin(skyTime * 2.1 + cx * 0.045) * (1.2 + prog * 1.6);
+    const h = (def.height || 44) * (0.55 + 0.45 * prog);
+    const leaf = def.leaf;
+    const ink = def.ink;
+    const glow = def.glow;
+    const shape = def.shape || "herb";
+
+    ctx.strokeStyle = leaf;
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(cx, base);
+    ctx.quadraticCurveTo(cx + 3 + sway * 0.5, base - h * 0.62, cx + sway, base - h);
+    ctx.stroke();
+
+    const leafCount = shape === "herb" ? 3 : 4;
+    for (let i = 0; i < leafCount; i++) {
+      const t = 0.2 + i * 0.17;
+      const ly = base - h * t;
+      const side = i % 2 ? 1 : -1;
+      const lx = cx + side * (7 + prog * 7) + sway * 0.8;
+      ctx.globalAlpha = i % 2 ? 0.98 : 0.82;
+      ctx.fillStyle = leaf;
+      ctx.beginPath();
+      ctx.ellipse(lx, ly, 9 + prog * 4, 4.5 + prog * 1.8, side * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = "rgba(15,25,15,0.35)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    const tipX = cx + sway;
+    const tipY = base - h;
+
+    if (shape === "flower") {
+      const petal = def.petal || ink;
+      if (prog < 0.35) {
+        ctx.fillStyle = petal;
+        ctx.beginPath();
+        ctx.ellipse(tipX, tipY - 2, 5 + prog * 4, 9 + prog * 8, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const grow = clamp((prog - 0.3) / 0.6, 0, 1);
+        const n = 5;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+          const px = tipX + Math.cos(a) * (5 + grow * 5);
+          const py = tipY + Math.sin(a) * (4 + grow * 4);
+          ctx.fillStyle = i % 2 ? petal : glow;
+          ctx.beginPath();
+          ctx.ellipse(px, py, 5 + grow * 2, 8 + grow * 3, a, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 3.5 + grow * 2, 0, Math.PI * 2);
+        ctx.fill();
+        if (prog > 0.9) {
+          ctx.globalAlpha = 0.16 + 0.06 * Math.sin(skyTime * 2.6);
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(tipX, tipY, 30 + grow * 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+    } else if (shape === "fruit") {
+      const fruit = def.fruit || ink;
+      const grow = clamp((prog - 0.15) / 0.85, 0, 1);
+      const fr = 6 + grow * (def.height || 44) * 0.16;
+      ctx.fillStyle = fruit;
+      ctx.beginPath();
+      ctx.arc(tipX, tipY - 4, fr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(20,25,20,0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = leaf;
+      ctx.beginPath();
+      ctx.ellipse(tipX + 3, tipY - 10, 6, 3, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      if (grow > 0.45) {
+        const sx = cx - 14 - prog * 6;
+        const sy = base - h * 0.62;
+        ctx.strokeStyle = leaf;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, base);
+        ctx.quadraticCurveTo(cx - 8, base - h * 0.4, sx, sy + fr * 0.8);
+        ctx.stroke();
+        ctx.fillStyle = fruit;
+        ctx.beginPath();
+        ctx.arc(sx, sy, fr * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      if (prog > 0.9) {
+        ctx.globalAlpha = 0.14 + 0.05 * Math.sin(skyTime * 2.4);
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    } else if (shape === "grain") {
+      const grain = def.grain || ink;
+      const grow = clamp((prog - 0.1) / 0.9, 0, 1);
+      const earH = (def.height || 44) * 0.62 * grow;
+      for (let i = 0; i < 6; i++) {
+        const t = i / 5;
+        const gy = tipY + earH * (0.1 + t * 0.85);
+        const spread = 3 + t * 9;
+        for (const side of [-1, 1]) {
+          ctx.fillStyle = i % 2 ? grain : ink;
+          ctx.beginPath();
+          ctx.ellipse(tipX + side * spread, gy, 4 + grow * 1.5, 7 + grow * 4, side * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.strokeStyle = def.glow;
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 4; i++) {
+        const gy = tipY - earH * (0.2 + i * 0.18);
+        ctx.beginPath();
+        ctx.moveTo(tipX, gy);
+        ctx.lineTo(tipX + 6, gy - 10);
+        ctx.stroke();
+      }
+      if (prog > 0.9) {
+        ctx.globalAlpha = 0.15 + 0.05 * Math.sin(skyTime * 2.2);
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    } else if (shape === "root") {
+      const grow = clamp(prog / 0.8, 0, 1);
+      const bulbY = base - 10 - grow * 4;
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.ellipse(cx, bulbY, 10 + grow * 5, 12 + grow * 4, 0, Math.PI, 0);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(30,25,15,0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.strokeStyle = leaf;
+      ctx.lineWidth = 2;
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + i * 4, bulbY + 8);
+        ctx.quadraticCurveTo(cx + i * 10, base + 2, cx + i * 14, base + 4);
+        ctx.stroke();
+      }
+      if (prog > 0.9) {
+        ctx.globalAlpha = 0.16 + 0.05 * Math.sin(skyTime * 2.4);
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cx, bulbY, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    } else if (shape === "mushroom") {
+      const cap = def.cap || ink;
+      const grow = clamp((prog - 0.1) / 0.9, 0, 1);
+      const capY = tipY - 8 - grow * 4;
+      ctx.strokeStyle = leaf;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(tipX, tipY);
+      ctx.lineTo(tipX, capY);
+      ctx.stroke();
+      ctx.fillStyle = cap;
+      ctx.beginPath();
+      ctx.ellipse(tipX, capY, 12 + grow * 6, 8 + grow * 5, 0, Math.PI, 0);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(20,25,20,0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = glow;
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      ctx.arc(tipX - 3, capY - 2, 2, 0, Math.PI * 2);
+      ctx.arc(tipX + 5, capY + 2, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    } else {
+      const n = 3;
+      for (let i = 0; i < n; i++) {
+        const sx = cx + (i - 1) * 9 + sway * (0.4 + i * 0.2);
+        const sh = h * (0.75 + (i % 2) * 0.25);
+        ctx.strokeStyle = i % 2 ? leaf : ink;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(sx, base);
+        ctx.quadraticCurveTo(sx + (i - 1) * 3, base - sh * 0.6, sx + sway, base - sh);
+        ctx.stroke();
+        ctx.fillStyle = i % 2 ? leaf : ink;
+        for (let k = 0; k < 3; k++) {
+          const ly = base - sh * (0.25 + k * 0.2);
+          ctx.beginPath();
+          ctx.ellipse(sx + (k % 2 ? 6 : -6) + sway, ly, 5, 2.6, 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (prog > 0.7) {
+          ctx.fillStyle = def.petal || glow;
+          ctx.beginPath();
+          ctx.arc(sx + sway, base - sh - 3, 2.5 + prog * 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      if (prog > 0.9) {
+        ctx.globalAlpha = 0.14 + 0.05 * Math.sin(skyTime * 2.4);
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cx, base - h, 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
   function drawCrop(p) {
     const c = p.crop;
     if (!c) return;
@@ -1421,7 +1817,9 @@
         ctx.beginPath(); ctx.ellipse(cx + sway, fc, 5, 9, 0.2, 0, Math.PI * 2); ctx.fill();
       }
     }
-    void def;
+    if (c.type !== "grass" && c.type !== "lotus" && c.type !== "gourd" && c.type !== "jade") {
+      drawGenericCrop(c, cx, base, prog, def);
+    }
   }
 
   // ------------------------------------------------------------------ actors
@@ -1619,15 +2017,15 @@
     ctx.restore();
   }
 
-  const TOOL_META = [
-    { kind: 1, label: "Bajakan" },
-    { kind: 2, label: "Penyiram" },
-    { kind: 3, label: CROPS.grass.name, crop: "grass" },
-    { kind: 4, label: CROPS.lotus.name, crop: "lotus" },
-    { kind: 5, label: CROPS.gourd.name, crop: "gourd" },
-    { kind: 6, label: CROPS.jade.name, crop: "jade" },
-    { kind: 7, label: "Panen" },
-  ];
+  let quickSeeds = ["grass", "lotus", "gourd", "jade"];
+  function hotbarMeta() {
+    return [
+      { kind: TOOL_HOE, label: "Bajakan" },
+      { kind: TOOL_WATER, label: "Penyiram" },
+      ...quickSeeds.map((key) => ({ kind: 3 + SEED_KEYS.indexOf(key), crop: key, label: CROPS[key].name })),
+      { kind: TOOL_HARVEST, label: "Panen" },
+    ];
+  }
 
   function drawHUD() {
     if (state === "title") return;
@@ -1693,7 +2091,30 @@
     ctx.fillStyle = "rgba(239,230,207,0.78)";
     ctx.fillText(`METERAI ${sealsDone}/3`, 128, 102);
 
+    // season chip
+    const sc = SEASONS[season];
+    roundRect(W - 232, 16, 214, 48, 12);
+    ctx.fillStyle = "rgba(6,9,8,0.62)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(217,179,108,0.28)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = sc.color;
+    ctx.beginPath();
+    ctx.arc(W - 211, 38, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = "700 13px Georgia, serif";
+    ctx.fillStyle = "#f3e9cf";
+    ctx.fillText(`MUSIM ${sc.name.toUpperCase()}`, W - 194, 34);
+    const nextSc = SEASONS[(season + 1) % SEASONS.length];
+    ctx.font = "600 10px system-ui, sans-serif";
+    ctx.fillStyle = "rgba(239,230,207,0.62)";
+    ctx.fillText(`→ ${nextSc.name} dalam ${Math.max(0, Math.ceil(sc.length - seasonT))}s`, W - 194, 52);
+
     // tool bar
+    const TOOL_META = hotbarMeta();
     const slotW = 66, gap = 8, n = TOOL_META.length;
     const totalW = n * slotW + (n - 1) * gap;
     const startX = (W - totalW) / 2;
@@ -1706,7 +2127,7 @@
 
     TOOL_META.forEach((t, i) => {
       const x = startX + i * (slotW + gap);
-      const selected = tool === i + 1;
+      const selected = tool === t.kind;
       if (selected) {
         ctx.fillStyle = "rgba(217,179,108,0.16)";
         roundRect(x - 3, slotY - 3, slotW + 6, 76, 10);
@@ -1846,6 +2267,7 @@
     state = "play";
     stones = save.stones;
     runTime = 0;
+    season = 0; seasonT = 0; banner = ""; bannerT = 0;
     player.x = 200;
     player.y = GROUND_Y - player.h;
     player.vx = 0; player.vy = 0; player.safeX = 200;
@@ -1923,6 +2345,13 @@
     start: startGame,
     setStones: (v) => { stones = v; },
     setTool: (t) => { tool = t; },
+    toolFor: (key) => 3 + SEED_KEYS.indexOf(key),
+    setSeason: (i) => { season = ((i % 4) + 4) % 4; seasonT = 0; },
+    setSeasonT: (t) => { seasonT = t; },
+    setStock: (key, n) => { save.stock[key] = n; },
+    grant: (n = 99) => { SEED_KEYS.forEach((k) => { save.stock[k] = n; }); },
+    season: () => ({ index: season, name: SEASONS[season].name, t: seasonT }),
+    banner: () => ({ text: banner, t: bannerT }),
     plantAll: () => {
       plots.forEach((p, i) => {
         if (!p.crop) {
