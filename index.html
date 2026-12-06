@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Ladang Roh — Simulator Farming Wuxia</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><text y=%2213%22>🌱</text></svg>" />
+</head>
+<body>
+  <main id="stage">
+    <canvas id="game" width="960" height="540" aria-label="Ladang Roh, game platformer farming wuxia"></canvas>
+
+    <section id="screen" class="screen">
+      <div class="panel title-panel">
+        <div class="seal-seal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#f7ddcf" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 18.5 9 8.8l3.1 4.3L15.2 10.5 21.5 18.5h-19z"/>
+            <circle cx="17.6" cy="6.6" r="1.7" fill="#f7ddcf" stroke="none"/>
+          </svg>
+        </div>
+        <p class="eyebrow">SIMULATOR FARMING · WUXIA</p>
+        <h1>LADANG ROH</h1>
+        <p class="tagline">Seorang cultivator pemula. Tiga meterai di pegunungan menunggu.<br />Tanam tanaman roh, air, panen, dan bangun ladangmu.</p>
+        <button class="btn primary" data-action="start">MULAI BERKEBUN</button>
+        <div class="controls-grid">
+          <div><kbd>A</kbd><kbd>D</kbd><span>Berjalan</span></div>
+          <div><kbd>SPACE</kbd><span>Lompat</span></div>
+          <div><kbd>J</kbd><span>Mencelup / serang</span></div>
+          <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd><kbd>7</kbd><span>Alat & benih</span></div>
+          <div><kbd>E</kbd><span>Pakai alat di sawah</span></div>
+          <div><kbd>Esc</kbd><span>Pause</span></div>
+        </div>
+        <p class="credits">Sprite: SpriteCanvas (CC0) · Latar: Wikimedia Commons (CC0) · Audio: sfxbrew · Game: proyek ini</p>
+      </div>
+
+      <section id="shop-screen" class="panel shop-panel" hidden>
+        <h2>TENGKULAK</h2>
+        <p class="shop-sub">Panenmu langsung berubah menjadi <em>Batu Roh</em>. Di sini beli benih yang lebih langka dan mahal.</p>
+        <div class="shop-stones">💰 <strong id="shop-stones">0</strong> Batu Roh</div>
+        <div id="shop-summary" class="shop-summary"></div>
+        <div id="shop-list" class="shop-list"></div>
+        <div class="shop-actions">
+          <button class="btn ghost" data-action="close-shop">TUTUP (Esc)</button>
+        </div>
+      </section>
+
+      <section id="victory-screen" class="panel victory-panel" hidden>
+        <p class="eyebrow">TIGA METERAI TERBANGUN</p>
+        <h2>LADANG ROH</h2>
+        <p id="victory-text" class="tagline"></p>
+        <div id="victory-stats" class="stats"></div>
+        <div class="shop-actions">
+          <button class="btn primary" data-action="restart">MAIN LAGI</button>
+          <button class="btn ghost" data-action="title">UTAMA</button>
+        </div>
+      </section>
+
+      <section id="pause-screen" class="panel pause-panel" hidden>
+        <h2>TERPAUSE</h2>
+        <div class="shop-actions">
+          <button class="btn primary" data-action="resume">LANJUT</button>
+          <button class="btn ghost" data-action="restart">MULAI LAGI</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
