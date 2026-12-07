@@ -165,7 +165,7 @@
 
   // ------------------------------------------------------------------ state
   const SAVE_KEY = "ladang-roh-save";
-  const defaultSave = () => ({ stones: 0, stock: { grass: 6, lotus: 2, gourd: 0, jade: 0 }, harvested: 0, best: 0, counts: { grass: 0, lotus: 0, gourd: 0, jade: 0 }, seals: [false, false, false] });
+  const defaultSave = () => ({ stones: 0, stock: { grass: 6, lotus: 2, gourd: 0, jade: 0 }, harvested: 0, best: 0, counts: { grass: 0, lotus: 0, gourd: 0, jade: 0 }, seals: [false, false, false], upgrades: {}, herbSeen: {} });
   let save = loadSave();
 
   function loadSave() {
@@ -178,6 +178,8 @@
         stock: Object.assign({ grass: 6, lotus: 2, gourd: 0, jade: 0 }, s.stock || {}),
         harvested: s.harvested || 0,
         best: s.best || 0,
+        upgrades: s.upgrades || {},
+        herbSeen: s.herbSeen || {},
         counts: Object.assign({ grass: 0, lotus: 0, gourd: 0, jade: 0 }, s.counts || {}),
         seals: Array.isArray(s.seals) ? s.seals.slice(0, 3).concat([false, false, false]).slice(0, 3) : [false, false, false],
       };
@@ -356,9 +358,77 @@
       icon: cropIcon("flower", "#d8e8ff", "#ffffff"),
       season: 3, shape: "flower", height: 42, petal: "#d8e8ff",
     },
+
+    jahe: { name: "Jahe Roh", short: "Jahe", price: 110, time: 20, value: 115, herbal: true,
+      desc: "Rimpang hangat yang dipercaya tradisional untuk menghangatkan badan.",
+      ink: "#f0c98a", leaf: "#7f9f55", glow: "#ffe2b0", season: 0, shape: "root", height: 30,
+      icon: cropIcon("root", "#e0b070", "#7f9f55") },
+    kunyit: { name: "Kunyit Giok", short: "Kunyit", price: 130, time: 24, value: 135, herbal: true,
+      desc: "Kunyit kuning cerah; bumbu dapur dan bahan jamu tradisional.",
+      ink: "#f5c542", leaf: "#6f9a3f", glow: "#fff0a0", season: 0, shape: "root", height: 28,
+      icon: cropIcon("root", "#f0b030", "#6f9a3f") },
+    kumis: { name: "Kumis Kucing", short: "Kumis", price: 100, time: 18, value: 105, herbal: true,
+      desc: "Bunga ungu di sepanjang ruas batang; diseduh sebagai teh herbal tradisional.",
+      ink: "#c9a0e8", leaf: "#5f8f4a", glow: "#e8d8ff", season: 0, shape: "herb", height: 46,
+      icon: cropIcon("herb", "#6f9a5f", "#c9a0e8") },
+    temulawak: { name: "Temulawak Emas", short: "Temulawak", price: 180, time: 30, value: 185, herbal: true,
+      desc: "Rimpang kuning-jingga yang sering menjadi bahan jamu tradisional.",
+      ink: "#f2b84b", leaf: "#8a9a3f", glow: "#ffe49a", season: 1, shape: "root", height: 32,
+      icon: cropIcon("root", "#f2a830", "#8a9a3f") },
+    sereh: { name: "Sereh Angin", short: "Sereh", price: 150, time: 26, value: 150, herbal: true,
+      desc: "Batang wangi untuk minuman hangat dan bumbu masakan.",
+      ink: "#c8e08a", leaf: "#7fa84a", glow: "#f0ffc0", season: 1, shape: "herb", height: 56,
+      icon: cropIcon("herb", "#7fa84a", "#c8e08a") },
+    pegagan: { name: "Pegagan Hijau", short: "Pegagan", price: 170, time: 28, value: 175, herbal: true,
+      desc: "Herba kecil yang merambat rapat di tanah lembap.",
+      ink: "#9ee0a0", leaf: "#4f9a5f", glow: "#d0ffd8", season: 1, shape: "herb", height: 22,
+      icon: cropIcon("herb", "#4f9a5f", "#9ee0a0") },
+    kencur: { name: "Kencur Kabut", short: "Kencur", price: 200, time: 34, value: 210, herbal: true,
+      desc: "Rimpang kecil beraroma tajam, sering dipakai dalam jamu.",
+      ink: "#e8d8b0", leaf: "#8f9f5a", glow: "#fff4d0", season: 2, shape: "root", height: 26,
+      icon: cropIcon("root", "#d8c08a", "#8f9f5a") },
+    sambiloto: { name: "Sambiloto Pahit", short: "Sambiloto", price: 260, time: 40, value: 270, herbal: true,
+      desc: "Daun sangat pahit yang dipercaya tradisional dalam berbagai ramuan.",
+      ink: "#a8d86a", leaf: "#5f8f3a", glow: "#e0ffb0", season: 2, shape: "herb", height: 44,
+      icon: cropIcon("herb", "#5f8f3a", "#a8d86a") },
+    lengkuas: { name: "Lengkuas Api", short: "Lengkuas", price: 230, time: 36, value: 240, herbal: true,
+      desc: "Rimpang pucat beraroma pedas; bumbu rendang dan ramuan tradisional.",
+      ink: "#f0d0b0", leaf: "#6f8f4f", glow: "#ffe8d0", season: 2, shape: "root", height: 30,
+      icon: cropIcon("root", "#e8c0a0", "#6f8f4f") },
+    brotowali: { name: "Brotowali Biru", short: "Brotowali", price: 280, time: 44, value: 300, herbal: true,
+      desc: "Batang pahit kebiruan yang dipakai dalam ramuan tradisional.",
+      ink: "#8ac8f0", leaf: "#4f7f9f", glow: "#c8ecff", season: 3, shape: "herb", height: 50,
+      icon: cropIcon("herb", "#4f7f9f", "#8ac8f0") },
+    meniran: { name: "Meniran Salju", short: "Meniran", price: 240, time: 36, value: 250, herbal: true,
+      desc: "Herba kecil yang tumbuh rapat; dikenal dalam ramuan tradisional.",
+      ink: "#e0f0e8", leaf: "#6f9f8a", glow: "#f4fff8", season: 3, shape: "herb", height: 26,
+      icon: cropIcon("herb", "#6f9f8a", "#e0f0e8") },
+    sirih: { name: "Sirih Embun", short: "Sirih", price: 260, time: 38, value: 280, herbal: true,
+      desc: "Daun berbentuk jantung yang lazim dalam tradisi sirih nusantara.",
+      ink: "#b8e0a0", leaf: "#4f8a4f", glow: "#e0ffd0", season: 3, shape: "herb", height: 40,
+      icon: cropIcon("herb", "#4f8a4f", "#b8e0a0") },
   };
-  const TOOL_HOE = 1, TOOL_WATER = 2, TOOL_HARVEST = 23;
-  const SEED_KEYS = ["grass", "lotus", "gourd", "jade", "bawang", "teh", "mawar", "jamur", "jagung", "semangka", "tomat", "melatiPanas", "padi", "pinang", "cengkeh", "kamboja", "terong", "kopi", "ganggang", "mutiara"];
+  const TOOL_HOE = 1, TOOL_WATER = 2, TOOL_HARVEST = 60, TOOL_FERT = 40;
+  const BASE_SEED_KEYS = ["grass", "lotus", "gourd", "jade", "bawang", "teh", "mawar", "jamur", "jagung", "semangka", "tomat", "melatiPanas", "padi", "pinang", "cengkeh", "kamboja", "terong", "kopi", "ganggang", "mutiara"];
+  const HERBAL_KEYS = ["jahe", "kunyit", "kumis", "temulawak", "sereh", "pegagan", "kencur", "sambiloto", "lengkuas", "brotowali", "meniran", "sirih"];
+  const SEED_KEYS = [...BASE_SEED_KEYS, ...HERBAL_KEYS];
+  // Pupuk: mempercepat tumbuh (speed) dan menambah hasil (yield). Satu pupuk per tanaman.
+  const FERT = {
+    kompos:  { name: "Kompos Daun",        price: 60,  speed: 0.25, yield: 0,    color: "#8a6a3a", desc: "Pupuk dasar. Tanaman tumbuh 25% lebih cepat." },
+    kandang: { name: "Pupuk Kandang",      price: 110, speed: 0.15, yield: 0.10, color: "#9a7a4a", desc: "Tumbuh 15% lebih cepat, hasil +10%." },
+    npk:     { name: "NPK Super",          price: 180, speed: 0.5,  yield: 0,    color: "#c8b060", desc: "Pupuk kimia kuat. Tumbuh 50% lebih cepat." },
+    herbal:  { name: "Kompos Herbal",      price: 200, speed: 0.3,  yield: 0.25, color: "#6fb36a", desc: "Dari ampas herbal. Tumbuh 30% cepat, hasil +25%." },
+    roh:     { name: "Pupuk Bioaktif Roh", price: 420, speed: 0.6,  yield: 0.4,  color: "#9fe8ff", desc: "Sari roh pegunungan. Tumbuh 60% cepat, hasil +40%." },
+  };
+  const FERT_KEYS = Object.keys(FERT);
+  const RACUN = { name: "Racun Hama", price: 40, desc: "Membunuh semua hama di ladang. Tekan X saat bermain." };
+  // Peningkatan permanen: sekali beli, berlaku di semua permainan.
+  const UPGRADES = {
+    gayung:    { name: "Gayung Roh",         price: 400, desc: "Menyiram 3 petak sekaligus." },
+    orang:     { name: "Orang-orangan Sawah", price: 350, desc: "Hama datang setengah lebih jarang." },
+    lumbung:   { name: "Lumbung Roh",        price: 500, desc: "Hasil panen Batu Roh +15%." },
+    sprinkler: { name: "Penyiram Otomatis",  price: 900, desc: "Semua tanaman tersiram otomatis tiap 25 detik." },
+  };
 
   // ------------------------------------------------------------------ level
   const pit = { x: 1180, w: 110 };
@@ -416,6 +486,7 @@
   let season = 0, seasonT = 0;
   let skyTime = 0;
   let shakeT = 0;
+  let fertSel = 0, sprinkT = 25;
   const keys = Object.create(null);
 
   // ------------------------------------------------------------------ dom
@@ -444,7 +515,8 @@
     victoryStats.innerHTML = `
       <div class="stat"><span class="v">${fmt(stones)}</span><span class="k">Batu Roh</span></div>
       <div class="stat"><span class="v">${fmt(save.harvested)}</span><span class="k">Panen</span></div>
-      <div class="stat"><span class="v">${mins}m ${String(secs).padStart(2, "0")}s</span><span class="k">Waktu</span></div>`;
+      <div class="stat"><span class="v">${mins}m ${String(secs).padStart(2, "0")}s</span><span class="k">Waktu</span></div>
+      <div class="stat"><span class="v">${Object.keys(save.herbSeen).length}/${HERBAL_KEYS.length}</span><span class="k">Herbal</span></div>`;
     save.best = Math.max(save.best, stones);
     persist();
     showOnly(victoryScreen);
@@ -485,6 +557,9 @@
     if (code === "KeyM") { Audio.toggleMute(); setToast(Audio.muted ? "SUARA DIMATIKAN" : "SUARA DILALAKKAN"); return; }
     if (code === "KeyR") { startGame(); return; }
     if (code === "KeyB") { openShop(); return; }
+    if (code === "KeyQ") { cycleFert(); return; }
+    if (code === "KeyX") { useRacun(); return; }
+    if (code === "Digit8") { tool = TOOL_FERT; setToolTip(`Pupuk — ${FERT[FERT_KEYS[fertSel]].name} (Q ganti)`); return; }
     if (code === "KeyE") { useTool(); return; }
     if (code === "KeyJ" || code === "KeyK") { attack(); return; }
     if (code === "Digit1") { tool = TOOL_HOE; setToolTip("Bajakan — membajak tanah"); }
@@ -512,10 +587,20 @@
 
   const distToShop = () => Math.abs(player.x - shop.npcX);
 
+  let shopTab = "seeds";
+  const TABS = [
+    { key: "seeds", label: "Benih" },
+    { key: "herbal", label: "Herbal" },
+    { key: "pupuk", label: "Pupuk & Obat" },
+    { key: "alat", label: "Peralatan" },
+  ];
+  const BAG_ICON = '<svg viewBox="0 0 24 24"><path d="M6.5 9h11l1.2 11.5H5.3z"/><path d="M9 9c0-3.5 1.4-4.8 3-4.8s3 1.3 3 4.8"/><path d="M9.5 14h5"/></svg>';
+  const STAR_ICON = '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.4 9.3l6-.7z"/></svg>';
+
+  function spend(n) { stones -= n; save.stones = stones; persist(); }
   function openShop() {
     if (state !== "play") return;
     state = "shop";
-    renderShop();
     showShop();
   }
   function closeShop() {
@@ -523,35 +608,109 @@
     state = "play";
     hideScreens();
   }
+  function showShopTab(key) { shopTab = key; renderShop(); }
+
+  function addRow(o) {
+    const row = document.createElement("div");
+    row.className = "shop-item";
+    row.style.setProperty("--c", o.color || "#d9b36c");
+    row.title = o.title || "";
+    row.innerHTML = `
+      <div class="name-row"><span class="icon">${o.icon}</span><span class="name">${o.name}</span><span class="btns"></span></div>
+      <div class="sub">${o.sub}</div>` + (o.desc ? `<div class="desc">${o.desc}</div>` : "");
+    const holder = row.querySelector(".btns");
+    (o.buttons || []).forEach((b) => {
+      const btn = document.createElement("button");
+      btn.className = "mini";
+      btn.textContent = b.label;
+      btn.disabled = !!b.disabled;
+      btn.addEventListener("click", b.onClick);
+      holder.appendChild(btn);
+    });
+    shopList.appendChild(row);
+  }
+
   function renderShop() {
     shopStonesEl.textContent = fmt(stones);
+    const tabsEl = el("shop-tabs");
+    tabsEl.innerHTML = "";
+    TABS.forEach((t) => {
+      const b = document.createElement("button");
+      b.className = "shop-tab" + (t.key === shopTab ? " active" : "");
+      b.textContent = t.label;
+      b.addEventListener("click", () => showShopTab(t.key));
+      tabsEl.appendChild(b);
+    });
     const planted = plots.filter((p) => p.crop).length;
     const growing = plots.filter((p) => p.crop && p.crop.progress < 1).length;
     const ready = plots.filter((p) => p.crop && p.crop.progress >= 1).length;
     el("shop-summary").innerHTML =
-      `Musim: <b>${SEASONS[season].name}</b> · Petak: <b>${plots.filter((p) => p.soil !== "grass").length}</b> dibajak · berisi: <b>${planted}</b> ` +
+      `Musim: <b>${SEASONS[season].name}</b> · Petak dibajak: <b>${plots.filter((p) => p.soil !== "grass").length}</b> · berisi: <b>${planted}</b> ` +
       `(${growing} tumbuh, ${ready} matang) · Total panen: <b>${fmt(save.harvested)}</b>`;
     shopList.innerHTML = "";
-    for (const key of SEED_KEYS) {
-      const c = CROPS[key];
-      const stock = save.stock[key] || 0;
-      const affordable = stones >= c.price;
-      const row = document.createElement("div");
-      row.className = "shop-item";
-      row.style.setProperty("--c", c.ink);
-      row.title = c.desc;
-      row.innerHTML = `
-        <div class="name-row"><span class="icon">${c.icon}</span><span class="name">${c.name}</span><button data-seed="${key}" class="mini" ${affordable ? "" : "disabled"}>${stock > 0 ? "Pakai" : "Beli"}</button></div>
-        <div class="sub"><span style="color:${SEASONS[c.season].color}">● ${SEASONS[c.season].name}</span><span class="cost">${c.price} 🪙</span><span class="stock">Stok ${stock}</span></div>`;
-      shopList.appendChild(row);
-    }
-    shopList.querySelectorAll("button[data-seed]").forEach((b) => {
-      b.addEventListener("click", () => {
-        if ((save.stock[b.dataset.seed] || 0) > 0) selectSeed(b.dataset.seed);
-        else buySeed(b.dataset.seed);
+    const subEl = el("shop-sub");
+
+    if (shopTab === "seeds") {
+      subEl.innerHTML = "<em>Batu Roh</em> untuk benih. 20 jenis untuk empat musim — beli, lalu klik yang sudah kamu miliki.";
+      BASE_SEED_KEYS.forEach(renderSeedRow);
+    } else if (shopTab === "herbal") {
+      const seen = Object.keys(save.herbSeen).length;
+      subEl.innerHTML = `Koleksi herbal: <b>${seen}/${HERBAL_KEYS.length}</b>. Panen sekali untuk membuka nama dan kegunaan tradisional tiap tanaman.`;
+      HERBAL_KEYS.forEach(renderSeedRow);
+    } else if (shopTab === "pupuk") {
+      subEl.innerHTML = "Pupuk dipakai di petak yang sedang tumbuh (tombol 8 lalu E, ganti dengan Q). Racun Hama dipakai dengan X.";
+      FERT_KEYS.forEach((k) => {
+        const f = FERT[k];
+        const stock = save.stock[k] || 0;
+        const selected = FERT_KEYS[fertSel] === k;
+        addRow({
+          color: f.color, icon: BAG_ICON, name: f.name, title: f.desc, desc: f.desc,
+          sub: `<span class="cost">${f.price} 🪙</span><span class="stock">Stok ${stock}</span>` + (selected ? `<span style="color:#bfe8a8">● dipakai</span>` : ""),
+          buttons: [
+            { label: "+1", disabled: stones < f.price, onClick: () => buyStock(k, f.price, f.name) },
+            { label: "Pakai", disabled: stock <= 0 && !selected, onClick: () => selectFert(k) },
+          ],
+        });
       });
+      const rs = save.stock.racun || 0;
+      addRow({
+        color: "#cfe8ff", icon: BAG_ICON, name: RACUN.name, desc: RACUN.desc,
+        sub: `<span class="cost">${RACUN.price} 🪙</span><span class="stock">Stok ${rs}</span>`,
+        buttons: [{ label: "+1", disabled: stones < RACUN.price, onClick: () => buyStock("racun", RACUN.price, RACUN.name) }],
+      });
+    } else if (shopTab === "alat") {
+      subEl.innerHTML = "Peningkatan permanen: sekali beli, berlaku di setiap permainan.";
+      Object.keys(UPGRADES).forEach((k) => {
+        const u = UPGRADES[k];
+        const owned = !!save.upgrades[k];
+        addRow({
+          color: "#f0d49a", icon: STAR_ICON, name: u.name, desc: u.desc,
+          sub: `<span class="cost">${u.price} 🪙</span><span class="stock">${owned ? "Dimiliki" : "Belum dimiliki"}</span>`,
+          buttons: [{ label: owned ? "Dimiliki" : "Beli", disabled: owned || stones < u.price, onClick: () => buyUpgrade(k) }],
+        });
+      });
+    }
+  }
+
+  function renderSeedRow(key) {
+    const c = CROPS[key];
+    const stock = save.stock[key] || 0;
+    const seen = !!save.herbSeen[key];
+    const hidden = c.herbal && !seen;
+    const name = hidden ? "Herbal misterius" : c.name;
+    const desc = hidden ? "Panen sekali untuk membuka catatan tanaman ini." : c.desc;
+    addRow({
+      color: c.ink, icon: c.icon, name, title: desc, desc,
+      sub: `<span style="color:${SEASONS[c.season].color}">● ${SEASONS[c.season].name}</span><span class="cost">${c.price} 🪙</span><span class="stock">Stok ${stock}</span>`,
+      buttons: [
+        stock > 0
+          ? { label: "Pakai", onClick: () => selectSeed(key) }
+          : { label: "Beli", disabled: stones < c.price, onClick: () => buySeed(key) },
+        { label: "+1", disabled: stones < c.price, onClick: () => buySeed(key) },
+      ],
     });
   }
+
   function selectSeed(key) {
     const idx = SEED_KEYS.indexOf(key);
     if (idx < 0) return;
@@ -561,16 +720,76 @@
     setToast(`${CROPS[key].name} dipilih — musim ${SEASONS[CROPS[key].season].name}`);
     renderShop();
   }
-  function buySeed(key) {
-    const c = CROPS[key];
-    if (stones < c.price) { setToast("Batu Roh kurang"); return; }
-    stones -= c.price;
+  function selectFert(key) {
+    fertSel = FERT_KEYS.indexOf(key);
+    Audio.sfx("ui", 0.5);
+    setToast(`${FERT[key].name} dipilih — stok ${save.stock[key] || 0}`);
+    renderShop();
+  }
+  function buyStock(key, price, label) {
+    if (stones < price) { setToast("Batu Roh kurang"); return; }
+    spend(price);
     save.stock[key] = (save.stock[key] || 0) + 1;
     persist();
     Audio.sfx("buy", 0.9);
-    setMessage(`${c.name} dibeli — stok ${save.stock[key]}`, "#cfe8ff", 2);
+    setMessage(`${label} dibeli — stok ${save.stock[key]}`, "#cfe8ff", 2);
     renderShop();
   }
+  function buySeed(key) { buyStock(key, CROPS[key].price, CROPS[key].name); }
+  function buyUpgrade(key) {
+    const u = UPGRADES[key];
+    if (save.upgrades[key]) return;
+    if (stones < u.price) { setToast("Batu Roh kurang"); return; }
+    spend(u.price);
+    save.upgrades[key] = true;
+    persist();
+    Audio.sfx("buy", 0.9);
+    setMessage(`${u.name} terpasang`, "#cfe8ff", 2.2);
+    renderShop();
+  }
+
+  // ------------------------------------------------------------------ items
+  function cycleFert() {
+    fertSel = (fertSel + 1) % FERT_KEYS.length;
+    const k = FERT_KEYS[fertSel];
+    setToast(`${FERT[k].name} dipilih — stok ${save.stock[k] || 0}`);
+  }
+  function applyFert(p) {
+    const k = FERT_KEYS[fertSel];
+    if (!p.crop) { setMessage("Tanam dulu sebelum memupuk", "#d9d2b8", 1.6); return; }
+    if (p.crop.progress >= 1) { setMessage("Tanaman sudah matang", "#d9d2b8", 1.6); return; }
+    if (p.crop.fert) { setMessage("Petak ini sudah dipupuk", "#d9d2b8", 1.6); return; }
+    if ((save.stock[k] || 0) <= 0) { setMessage(`${FERT[k].name} habis — beli di Pupuk & Obat`, "#f0b9a8", 2.2); return; }
+    save.stock[k]--;
+    p.crop.fert = k;
+    addParticles(p.x + p.w / 2, p.surface - 20, 10, [FERT[k].color, "#c8f0a0"], { speed: 90, size: 2.5, life: 0.5, up: 40 });
+    Audio.sfx("plant", 0.6);
+    setMessage(`${CROPS[p.crop.type].name} dipupuk — ${FERT[k].name}`, "#d9f0c0", 2);
+    persist();
+  }
+  function useRacun() {
+    if (state !== "play") return;
+    if ((save.stock.racun || 0) <= 0) { setToast("Racun Hama habis — beli di Pupuk & Obat"); return; }
+    if (!pests.length) { setToast("Tidak ada hama di ladang"); return; }
+    save.stock.racun--;
+    persist();
+    for (const pt of pests) addParticles(pt.x, pt.y, 10, ["#cfe8ff", "#9fc4e0"], { speed: 140, size: 2, life: 0.4 });
+    pests = [];
+    Audio.sfx("hit", 0.6, 1.3);
+    setToast("Racun Hama menyebar — hama musnah");
+  }
+  function waterPlot(p) {
+    const targets = save.upgrades.gayung
+      ? plots.filter((q) => q.crop && Math.abs((q.x + q.w / 2) - (p.x + p.w / 2)) <= 170)
+      : [p];
+    for (const q of targets) { q.crop.water = 100; q.wateredFlash = 0.5; }
+  }
+  const yieldOf = (crop) => {
+    let m = 1;
+    if (crop.fert) m += FERT[crop.fert].yield;
+    if (save.upgrades.lumbung) m += 0.15;
+    return Math.round(CROPS[crop.type].value * m);
+  };
 
   // ------------------------------------------------------------------ actions
   function targetPlot() {
@@ -603,8 +822,7 @@
 
     if (tool === TOOL_WATER) {
       if (!p.crop) { setMessage("Tidak ada tanaman di petak ini", "#cfd6c0", 1.5); return; }
-      p.crop.water = 100;
-      p.wateredFlash = 0.5;
+      waterPlot(p);
       Audio.sfx("water", 0.7, 1.1);
       for (let i = 0; i < 12; i++) {
         particles.push({
@@ -623,6 +841,8 @@
       harvestCrop(p);
       return;
     }
+
+    if (tool === TOOL_FERT) { applyFert(p); return; }
 
     // seeds 3..22
     const key = SEED_KEYS[tool - 3];
@@ -645,7 +865,12 @@
 
   function harvestCrop(p) {
     const c = CROPS[p.crop.type];
-    stones += c.value;
+    const gain = yieldOf(p.crop);
+    stones += gain;
+    if (c.herbal && !save.herbSeen[p.crop.type]) {
+      save.herbSeen[p.crop.type] = true;
+      setMessage(`Koleksi herbal baru: ${c.name}`, "#bfe8a8", 2.6);
+    }
     harvestedTotal++;
     save.harvested = harvestedTotal;
     save.stones = stones;
@@ -653,7 +878,7 @@
     save.counts[p.crop.type] = (save.counts[p.crop.type] || 0) + 1;
     persist();
     const cx = p.x + p.w / 2;
-    addFloat(cx, p.surface - 96, `+${c.value}`, "#ffe6a8", 24);
+    addFloat(cx, p.surface - 96, `+${gain}`, "#ffe6a8", 24);
     addParticles(cx, p.surface - 30, 18, [c.glow, "#fff6d8", "#ffffff"], { speed: 220, size: 3, life: 0.7, grav: 120 });
     Audio.sfx("harvest", 0.95);
     Audio.sfx("pickup", 0.5, 1.25);
@@ -806,7 +1031,7 @@
       p.wateredFlash = Math.max(0, p.wateredFlash - dt);
       const c = p.crop;
       c.water = Math.max(0, c.water - 3.4 * dt);
-      const rate = c.water > 18 ? 1 : 0.12;
+      const rate = (c.water > 18 ? 1 : 0.12) * (1 + (c.fert ? FERT[c.fert].speed : 0));
       c.progress = Math.min(1, c.progress + (dt / c.time) * rate);
       if (c.progress >= 1 && !c.mature) {
         c.mature = true;
@@ -819,7 +1044,7 @@
     pestTimer -= dt;
     if (pestTimer <= 0 && pests.length < 3 && state === "play") {
       spawnPest();
-      pestTimer = rand(17, 30);
+      pestTimer = rand(17, 30) * (save.upgrades.orang ? 2 : 1);
     }
     for (const pt of pests) {
       if (pt.dead) continue;
@@ -892,6 +1117,14 @@
     }
     if (bannerT > 0) bannerT -= dt;
     skyTime += dt;
+    if (state === "play" && save.upgrades.sprinkler) {
+      sprinkT -= dt;
+      if (sprinkT <= 0) {
+        sprinkT = 25;
+        for (const p of plots) if (p.crop) { p.crop.water = 100; p.wateredFlash = 0.5; }
+        setToast("Penyiram otomatis membasahi ladang");
+      }
+    }
     if (state === "play" || state === "title") {
       if (state === "play") updatePlayer(dt);
       updateCrops(dt);
@@ -1421,7 +1654,13 @@
       ctx.stroke();
     }
 
-    if (p.crop) drawCrop(p);
+    if (p.crop) {
+      drawCrop(p);
+      if (p.crop.fert) {
+        ctx.fillStyle = FERT[p.crop.fert].color;
+        ctx.beginPath(); ctx.arc(p.x + p.w - 10, top + 9, 4, 0, Math.PI * 2); ctx.fill();
+      }
+    }
 
     if (p.wateredFlash > 0) {
       ctx.globalAlpha = p.wateredFlash * 0.30;
@@ -1994,7 +2233,7 @@
       ctx.fillStyle = "#bfe8ff";
       ctx.beginPath(); ctx.arc(18, -18, 3, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(14, -24, 2.5, 0, Math.PI * 2); ctx.fill();
-    } else if (kind === 7) {
+    } else if (kind === TOOL_HARVEST) {
       // panen
       ctx.strokeStyle = "#c9a86a";
       ctx.lineWidth = 3;
@@ -2002,6 +2241,14 @@
       ctx.strokeStyle = "#e8d7b0";
       ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(8, -10, 12, -1.2, 1.1); ctx.stroke();
+    } else if (kind === TOOL_FERT) {
+      // pupuk: karung
+      ctx.fillStyle = "#a8875a";
+      ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(10, -4); ctx.lineTo(12, 14); ctx.lineTo(-12, 14); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#6b4a2f"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-6, -4); ctx.quadraticCurveTo(0, -12, 6, -4); ctx.stroke();
+      ctx.fillStyle = "#6fb36a";
+      ctx.beginPath(); ctx.arc(0, 4, 3, 0, Math.PI * 2); ctx.fill();
     } else {
       // benih
       const c = cropKey ? CROPS[cropKey] : CROPS.grass;
@@ -2023,6 +2270,7 @@
       { kind: TOOL_HOE, label: "Bajakan" },
       { kind: TOOL_WATER, label: "Penyiram" },
       ...quickSeeds.map((key) => ({ kind: 3 + SEED_KEYS.indexOf(key), crop: key, label: CROPS[key].name })),
+      { kind: TOOL_FERT, label: "Pupuk", fert: true },
       { kind: TOOL_HARVEST, label: "Panen" },
     ];
   }
@@ -2157,7 +2405,14 @@
         ctx.fillText("x" + (save.stock[t.crop] || 0), x + slotW - 6, slotY + 12);
       }
 
+      if (t.fert) {
+        ctx.textAlign = "right";
+        ctx.fillStyle = "rgba(239,230,207,0.6)";
+        ctx.font = "600 10px system-ui, sans-serif";
+        ctx.fillText("x" + (save.stock[FERT_KEYS[fertSel]] || 0), x + slotW - 6, slotY + 12);
+      }
       if (t.crop && (save.stock[t.crop] || 0) === 0) ctx.globalAlpha = 0.35;
+      if (t.fert && (save.stock[FERT_KEYS[fertSel]] || 0) === 0) ctx.globalAlpha = 0.35;
       drawToolIcon(t.kind, x + slotW / 2, slotY + 38, t.crop);
       ctx.globalAlpha = 1;
     });
@@ -2277,6 +2532,7 @@
     camX = 0;
     pests = []; particles = []; floats = [];
     pestTimer = 12;
+    sprinkT = 25;
     banner = "TANAM · SIRAM · PANEN";
     bannerT = 2.6;
     message = ""; messageT = 0;

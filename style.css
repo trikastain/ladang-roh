@@ -296,3 +296,13 @@ kbd {
   .stats { grid-template-columns: 1fr; }
   .controls-grid { font-size: 12px; }
 }
+
+/* --- toko: tab, tombol ganda, deskripsi --- */
+.shop-tabs { display: flex; gap: 6px; margin: 4px 0 8px; justify-content: center; }
+.shop-tab {
+  font: 600 12px system-ui, sans-serif; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  background: rgba(255,255,255,0.05); color: rgba(239,230,207,0.7); border: 1px solid rgba(217,179,108,0.25);
+}
+.shop-tab.active { background: rgba(217,179,108,0.22); color: #ffe6a8; border-color: rgba(255,224,150,0.7); }
+.shop-item .btns { margin-left: auto; display: flex; gap: 4px; }
+.shop-item .desc { font-size: 11px; line-height: 1.35; color: rgba(239,230,207,0.6); }
