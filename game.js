@@ -9,7 +9,8 @@
 
   const W = 960, H = 540;
   const GROUND_Y = 430;
-  const WORLD_W = 2700;
+  const WORLD_W = 3800;
+  const CAVE_X0 = 2700, CAVE_X1 = 3700;
   const GOAL = 600;
   const SEAL_DEFS = [
     { x: 395, y: 228, size: 88, glyph: "leaf", type: "grass", need: 3, label: "Rumput Pedang" },
@@ -407,11 +408,53 @@
       desc: "Daun berbentuk jantung yang lazim dalam tradisi sirih nusantara.",
       ink: "#b8e0a0", leaf: "#4f8a4f", glow: "#e0ffd0", season: 3, shape: "herb", height: 40,
       icon: cropIcon("herb", "#4f8a4f", "#b8e0a0") },
+
+    jamurLentera: { name: "Jamur Lentera Giok", short: "Lentera", price: 120, time: 22, value: 125, cave: true,
+      desc: "Tudung hijau giok yang memancarkan cahaya lembut di kegelapan gua.",
+      ink: "#9ff0c0", leaf: "#5f9f7f", glow: "#c8ffe4", cap: "#5fbf8f", shape: "mushroom", height: 34,
+      icon: cropIcon("mushroom", "#5fbf8f", "#c8ffe4") },
+    jamurApi: { name: "Jamur Api Abadi", short: "Api", price: 150, time: 26, value: 150, cave: true,
+      desc: "Jamur merah menyala yang hangat disentuh, konon tak pernah padam.",
+      ink: "#ff9a6a", leaf: "#a04a3a", glow: "#ffd0a0", cap: "#e0553a", shape: "mushroom", height: 40,
+      icon: cropIcon("mushroom", "#e0553a", "#ffd0a0") },
+    jamurBulan: { name: "Jamur Bulan Sabit", short: "Bulan", price: 170, time: 30, value: 175, cave: true,
+      desc: "Tudung pucat melengkung seperti bulan sabit; tumbuh saat malam.",
+      ink: "#eef4ff", leaf: "#8f9fb8", glow: "#ffffff", cap: "#dfe9ff", shape: "mushroom", height: 36,
+      icon: cropIcon("mushroom", "#dfe9ff", "#8f9fb8") },
+    jamurKabut: { name: "Jamur Kabut Hitam", short: "Kabut", price: 210, time: 34, value: 210, cave: true,
+      desc: "Jamur ungu gelap yang menyerap kabut sekitarnya.",
+      ink: "#b08ad8", leaf: "#4a3a6a", glow: "#d8b8ff", cap: "#5a3f8a", shape: "mushroom", height: 44,
+      icon: cropIcon("mushroom", "#5a3f8a", "#b08ad8") },
+    jamurNaga: { name: "Jamur Naga Pasir", short: "Naga", price: 240, time: 38, value: 250, cave: true,
+      desc: "Tudung cokelat berpasir yang dipercaya memberi kekuatan naga bumi.",
+      ink: "#e0c08a", leaf: "#7a5a3a", glow: "#f5deb0", cap: "#b58a52", shape: "mushroom", height: 46,
+      icon: cropIcon("mushroom", "#b58a52", "#e0c08a") },
+    jamurEmbun: { name: "Jamur Embun Biru", short: "Embun", price: 260, time: 40, value: 270, cave: true,
+      desc: "Tetesan embun biru yang jatuh dari tudungnya tiap pagi.",
+      ink: "#8ad8ff", leaf: "#3f7aa0", glow: "#c8f0ff", cap: "#3f9fd8", shape: "mushroom", height: 42,
+      icon: cropIcon("mushroom", "#3f9fd8", "#8ad8ff") },
+    jamurUlar: { name: "Jamur Ular Emas", short: "Ular", price: 300, time: 44, value: 310, cave: true,
+      desc: "Tudung kuning keemasan berbintik; diburu para pemurni tenaga dalam.",
+      ink: "#ffd86a", leaf: "#9a7a2a", glow: "#fff0a0", cap: "#e8b82a", shape: "mushroom", height: 48,
+      icon: cropIcon("mushroom", "#e8b82a", "#ffd86a") },
+    jamurTapak: { name: "Jamur Tapak Iblis", short: "Tapak", price: 340, time: 48, value: 360, cave: true,
+      desc: "Tudung merah tua bergaris hitam; sangat beracun bila dimakan mentah.",
+      ink: "#c0405a", leaf: "#5a1f2a", glow: "#ff9aa8", cap: "#8a1f2f", shape: "mushroom", height: 50,
+      icon: cropIcon("mushroom", "#8a1f2f", "#c0405a") },
+    jamurSalju: { name: "Jamur Salju Gua", short: "Salju", price: 380, time: 52, value: 400, cave: true,
+      desc: "Jamur putih berkilau seperti salju yang tak pernah mencair di dalam gua.",
+      ink: "#ffffff", leaf: "#a8b8c8", glow: "#f0f8ff", cap: "#f4f8ff", shape: "mushroom", height: 46,
+      icon: cropIcon("mushroom", "#f4f8ff", "#a8b8c8") },
+    jamurTujuh: { name: "Jamur Tujuh Bintang", short: "Bintang", price: 420, time: 60, value: 440, cave: true,
+      desc: "Jamur berbintik tujuh; kabarnya hanya tumbuh di tempat yang paling gelap.",
+      ink: "#ffe0a0", leaf: "#6a4a7a", glow: "#fff4c8", cap: "#c04a7a", shape: "mushroom", height: 54,
+      icon: cropIcon("mushroom", "#c04a7a", "#ffe0a0") },
   };
-  const TOOL_HOE = 1, TOOL_WATER = 2, TOOL_HARVEST = 60, TOOL_FERT = 40;
+  const TOOL_HOE = 1, TOOL_WATER = 2, TOOL_HARVEST = 101, TOOL_FERT = 100;
   const BASE_SEED_KEYS = ["grass", "lotus", "gourd", "jade", "bawang", "teh", "mawar", "jamur", "jagung", "semangka", "tomat", "melatiPanas", "padi", "pinang", "cengkeh", "kamboja", "terong", "kopi", "ganggang", "mutiara"];
   const HERBAL_KEYS = ["jahe", "kunyit", "kumis", "temulawak", "sereh", "pegagan", "kencur", "sambiloto", "lengkuas", "brotowali", "meniran", "sirih"];
-  const SEED_KEYS = [...BASE_SEED_KEYS, ...HERBAL_KEYS];
+  const CAVE_KEYS = ["jamurLentera", "jamurApi", "jamurBulan", "jamurKabut", "jamurNaga", "jamurEmbun", "jamurUlar", "jamurTapak", "jamurSalju", "jamurTujuh"];
+  const SEED_KEYS = [...BASE_SEED_KEYS, ...HERBAL_KEYS, ...CAVE_KEYS];
   // Pupuk: mempercepat tumbuh (speed) dan menambah hasil (yield). Satu pupuk per tanaman.
   const FERT = {
     kompos:  { name: "Kompos Daun",        price: 60,  speed: 0.25, yield: 0,    color: "#8a6a3a", desc: "Pupuk dasar. Tanaman tumbuh 25% lebih cepat." },
@@ -455,6 +498,8 @@
   [1350, 1470, 1590].forEach((x) => addPlot(x, 360, 92, 1));
   // terrace B (300)
   [1840, 1980].forEach((x) => addPlot(x, 300, 100, 2));
+  // ladang gua di dalam (lantai gua)
+  [2860, 3000, 3140, 3280, 3420, 3560].forEach((x) => addPlot(x, GROUND_Y, 110, 0));
 
   const shop = { x: 2240, w: 210, y: GROUND_Y, npcX: 2340 };
   const altar = { x: 2470, w: 140, y: GROUND_Y };
@@ -570,7 +615,7 @@
       const key = quickSeeds[qi];
       if (key) {
         tool = 3 + SEED_KEYS.indexOf(key);
-        setToolTip(`${CROPS[key].name} — benih ${save.stock[key] || 0} (musim ${SEASONS[CROPS[key].season].name})`);
+        setToolTip(`${CROPS[key].name} — benih ${save.stock[key] || 0} (${seasonLabel(CROPS[key])})`);
       }
     }
   };
@@ -591,6 +636,7 @@
   const TABS = [
     { key: "seeds", label: "Benih" },
     { key: "herbal", label: "Herbal" },
+    { key: "gua", label: "Gua" },
     { key: "pupuk", label: "Pupuk & Obat" },
     { key: "alat", label: "Peralatan" },
   ];
@@ -657,6 +703,9 @@
       const seen = Object.keys(save.herbSeen).length;
       subEl.innerHTML = `Koleksi herbal: <b>${seen}/${HERBAL_KEYS.length}</b>. Panen sekali untuk membuka nama dan kegunaan tradisional tiap tanaman.`;
       HERBAL_KEYS.forEach(renderSeedRow);
+    } else if (shopTab === "gua") {
+      subEl.innerHTML = "Jamur gua tumbuh sepanjang musim. Ladang gua ada di dalam gua di sebelah timur (lewat mulut gua).";
+      CAVE_KEYS.forEach(renderSeedRow);
     } else if (shopTab === "pupuk") {
       subEl.innerHTML = "Pupuk dipakai di petak yang sedang tumbuh (tombol 8 lalu E, ganti dengan Q). Racun Hama dipakai dengan X.";
       FERT_KEYS.forEach((k) => {
@@ -701,7 +750,7 @@
     const desc = hidden ? "Panen sekali untuk membuka catatan tanaman ini." : c.desc;
     addRow({
       color: c.ink, icon: c.icon, name, title: desc, desc,
-      sub: `<span style="color:${SEASONS[c.season].color}">● ${SEASONS[c.season].name}</span><span class="cost">${c.price} 🪙</span><span class="stock">Stok ${stock}</span>`,
+      sub: `<span style="color:${c.cave ? "#c9a0e8" : SEASONS[c.season].color}">● ${seasonLabel(c)}</span><span class="cost">${c.price} 🪙</span><span class="stock">Stok ${stock}</span>`,
       buttons: [
         stock > 0
           ? { label: "Pakai", onClick: () => selectSeed(key) }
@@ -711,13 +760,14 @@
     });
   }
 
+  const seasonLabel = (c) => (c.cave ? "Sepanjang musim" : "Musim " + SEASONS[c.season].name);
   function selectSeed(key) {
     const idx = SEED_KEYS.indexOf(key);
     if (idx < 0) return;
     tool = 3 + idx;
     quickSeeds = [key, ...quickSeeds.filter((k) => k !== key)].slice(0, 4);
     Audio.sfx("ui", 0.5);
-    setToast(`${CROPS[key].name} dipilih — musim ${SEASONS[CROPS[key].season].name}`);
+    setToast(`${CROPS[key].name} dipilih — ${seasonLabel(CROPS[key])}`);
     renderShop();
   }
   function selectFert(key) {
@@ -847,7 +897,7 @@
     // seeds 3..22
     const key = SEED_KEYS[tool - 3];
     const c = CROPS[key];
-    if (c.season !== season) {
+    if (!c.cave && c.season !== season) {
       setMessage(`${c.name} hanya ditanam di musim ${SEASONS[c.season].name}`, "#e6d9a8", 2);
       return;
     }
@@ -1167,6 +1217,74 @@
 
   // ------------------------------------------------------------------ terrain (static plate)
   let terrainCanvas = null;
+  function drawCaveLayer(g) {
+    const x0 = CAVE_X0, x1 = CAVE_X1;
+    // rock mass with gradient fade at the entrance
+    const fade = g.createLinearGradient(x0 - 90, 0, x0, 0);
+    fade.addColorStop(0, "rgba(16,13,20,0)");
+    fade.addColorStop(1, "rgba(16,13,20,1)");
+    g.fillStyle = fade;
+    g.fillRect(x0 - 90, 0, 90, H);
+    const rock = g.createLinearGradient(0, 0, 0, GROUND_Y);
+    rock.addColorStop(0, "#1a1622");
+    rock.addColorStop(0.6, "#25202d");
+    rock.addColorStop(1, "#2e2838");
+    g.fillStyle = rock;
+    g.fillRect(x0, 0, WORLD_W - x0, GROUND_Y);
+    // ceiling outcrops and stalactites
+    for (let x = x0; x < WORLD_W; x += 46) {
+      const L = 40 + ((x * 37) % 90);
+      g.fillStyle = "rgba(10,8,14,0.8)";
+      g.beginPath();
+      g.moveTo(x, 0); g.lineTo(x + 22, L); g.lineTo(x + 44, 0); g.closePath(); g.fill();
+    }
+    // rock blocks and cracks
+    g.strokeStyle = "rgba(0,0,0,0.35)";
+    g.lineWidth = 2;
+    for (let y = 120; y < GROUND_Y - 10; y += 70) {
+      g.beginPath(); g.moveTo(x0, y); g.lineTo(WORLD_W, y + ((y * 3) % 18) - 9); g.stroke();
+    }
+    g.fillStyle = "rgba(70,60,90,0.18)";
+    for (let i = 0; i < 24; i++) {
+      const x = x0 + ((i * 97) % (x1 - x0));
+      const y = 140 + ((i * 53) % 220);
+      g.beginPath(); g.ellipse(x, y, 26 + (i % 3) * 8, 12, 0.3, 0, Math.PI * 2); g.fill();
+    }
+    // glowing fungus lights on the walls
+    const glows = ["rgba(120,255,190,", "rgba(160,200,255,", "rgba(255,160,120,", "rgba(220,150,255,"];
+    for (let i = 0; i < 28; i++) {
+      const x = x0 + 30 + ((i * 131) % (x1 - x0 - 60));
+      const y = 170 + ((i * 71) % 180);
+      const col = glows[i % glows.length];
+      const rg = g.createRadialGradient(x, y, 0, x, y, 46);
+      rg.addColorStop(0, col + "0.35)");
+      rg.addColorStop(1, col + "0)");
+      g.fillStyle = rg;
+      g.fillRect(x - 46, y - 46, 92, 92);
+      g.fillStyle = col + "0.9)";
+      g.beginPath(); g.arc(x, y, 2.5, 0, Math.PI * 2); g.fill();
+    }
+    // cave floor over the grass lip
+    const floor = g.createLinearGradient(0, GROUND_Y, 0, H);
+    floor.addColorStop(0, "#2a2533");
+    floor.addColorStop(1, "#0d0b10");
+    g.fillStyle = floor;
+    g.fillRect(x0, GROUND_Y - 8, WORLD_W - x0, H - GROUND_Y + 8);
+    g.fillStyle = "#3a3445";
+    g.fillRect(x0, GROUND_Y - 8, WORLD_W - x0, 3);
+    g.fillStyle = "rgba(0,0,0,0.3)";
+    for (let x = x0 + 20; x < WORLD_W - 20; x += 60) {
+      g.beginPath(); g.ellipse(x, GROUND_Y + 20 + ((x * 13) % 30), 14, 4, 0, 0, Math.PI * 2); g.fill();
+    }
+    // stone entrance arch at the mouth
+    g.fillStyle = "#4a4256";
+    g.fillRect(x0 - 12, 0, 22, GROUND_Y);
+    g.fillStyle = "#2f2a38";
+    g.fillRect(x0 + 10, 0, 14, GROUND_Y);
+    g.fillStyle = "#4a4256";
+    g.fillRect(x0 - 12, 0, 60, 26);
+  }
+
   const prerenderTerrain = () => {
     const c = document.createElement("canvas");
     c.width = WORLD_W;
@@ -1402,6 +1520,7 @@
     g.beginPath(); g.moveTo(1024, GROUND_Y - 42); g.lineTo(1076, GROUND_Y - 42); g.stroke();
     g.beginPath(); g.moveTo(1024, GROUND_Y - 22); g.lineTo(1076, GROUND_Y - 22); g.stroke();
 
+    drawCaveLayer(g);
     terrainCanvas = c;
   };
 
